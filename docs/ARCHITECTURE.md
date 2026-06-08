@@ -15,12 +15,13 @@
 │  │                                             │   │
 │  │  ┌──────────────┐  ┌────────────────────┐  │   │
 │  │  │  SearchBar   │  │  DictionaryScreen  │  │   │
+│  │  │ (+Suggest)   │  │                    │  │   │
 │  │  └──────────────┘  └────────────────────┘  │   │
 │  │  ┌──────────────┐  ┌────────────────────┐  │   │
-│  │  │ MeaningCard  │  │   AudioButton      │  │   │
+│  │  │ MeaningCard  │  │   SettingsScreen   │  │   │
 │  │  └──────────────┘  └────────────────────┘  │   │
 │  │  ┌──────────────┐  ┌────────────────────┐  │   │
-│  │  │ HistoryDrawer│  │   ErrorMessage     │  │   │
+│  │  │ HistoryDrawer│  │   ThemeContext     │  │   │
 │  │  └──────────────┘  └────────────────────┘  │   │
 │  └─────────────────────────────────────────────┘   │
 │                        │                           │
@@ -35,8 +36,8 @@
 │                        │                           │
 │  ┌─────────────────────────────────────────────┐   │
 │  │   Local Storage (AsyncStorage)               │   │
-│  │  Key: @dictionary_history                    │   │
-│  │  Value: JSON array of searched words         │   │
+│  │  @dictionary_history : Array of words        │   │
+│  │  @dictionary_theme   : 'light' | 'dark'      │   │
 │  └─────────────────────────────────────────────┘   │
 └───────────────────────┬─────────────────────────────┘
                         │  HTTPS GET
@@ -133,10 +134,15 @@ dictionary-app/
 └── src/
     │
     ├── navigation/
-    │   └── DrawerNavigator.js      ← Drawer + Screen wiring
+    │   └── DrawerNavigator.js      ← Drawer + Screen wiring (Dictionary & Settings)
+    │
+    ├── theme/
+    │   ├── ThemeContext.js         ← Provides theme values and toggle method
+    │   └── colors.js               ← Light and Dark palette definitions
     │
     ├── screens/
-    │   └── DictionaryScreen.js     ← Main search screen (all state)
+    │   ├── DictionaryScreen.js     ← Main search screen (all state)
+    │   └── SettingsScreen.js       ← Dark mode toggle screen
     │
     ├── components/
     │   ├── SearchBar.js            ← Text input + search button
@@ -243,14 +249,22 @@ Returns two phonetics entries:
 ## E. State Variables
 
 ```js
+// DictionaryScreen
 const [searchTerm, setSearchTerm]         = useState('');   // current input text
+const [suggestions, setSuggestions]       = useState([]);   // auto-suggest history items
 const [entries, setEntries]               = useState([]);   // API response array
 const [lastSearchedWord, setLastSearchedWord] = useState(''); // last successful word
 const [loading, setLoading]               = useState(false);
 const [errorMessage, setErrorMessage]     = useState('');
 const [validationMessage, setValidationMessage] = useState('');
 const [audioStates, setAudioStates]       = useState({});   // keyed by pronunciation id
+
+// App
 const [history, setHistory]               = useState([]);   // persisted via AsyncStorage
+const [selectedHistoryWord, setSelectedHistoryWord] = useState({ word: '', timestamp: 0 }); 
+
+// ThemeContext
+const [isDarkMode, setIsDarkMode]         = useState(false); // persisted via AsyncStorage
 ```
 
 ---

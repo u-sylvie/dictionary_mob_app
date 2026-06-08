@@ -1,7 +1,10 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../theme/ThemeContext';
 
 export default function DefinitionItem({ definition, index }) {
+  const { theme } = useTheme();
+  const styles = React.useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.definitionRow}>
       <Text style={styles.definitionNumber}>{index + 1}</Text>
@@ -15,7 +18,7 @@ export default function DefinitionItem({ definition, index }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme) => StyleSheet.create({
   definitionRow: {
     flexDirection: 'row',
     gap: 12,
@@ -23,7 +26,7 @@ const styles = StyleSheet.create({
   },
   definitionNumber: {
     alignItems: 'center',
-    backgroundColor: '#173B3F',
+    backgroundColor: theme.primary,
     borderRadius: 8,
     color: '#FFFFFF',
     fontSize: 13,
@@ -37,14 +40,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   definitionText: {
-    color: '#263F3D',
+    color: theme.text,
     fontSize: 16,
     lineHeight: 23,
   },
   exampleText: {
-    borderLeftColor: '#C6653B',
+    borderLeftColor: theme.primary,
     borderLeftWidth: 3,
-    color: '#64756F',
+    color: theme.textSecondary,
     fontSize: 15,
     fontStyle: 'italic',
     lineHeight: 22,

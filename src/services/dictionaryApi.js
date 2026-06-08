@@ -3,10 +3,17 @@ import axios from 'axios';
 const BASE_URL = 'https://api.dictionaryapi.dev/api/v2/entries/en';
 
 export function normalizeSearchTerm(value) {
-  return String(value || '')
+  const normalized = String(value || '')
     .trim()
     .replace(/\s+/g, ' ')
     .toLowerCase();
+
+  const parts = normalized.split(' ');
+  if (parts.length > 1 && parts.every((part) => /^[a-z]$/i.test(part))) {
+    return parts.join('');
+  }
+
+  return normalized;
 }
 
 export function validateSearchTerm(value) {
@@ -103,9 +110,13 @@ export async function fetchDictionaryEntry(rawWord) {
 function detectDialect(audioUrl) {
   if (!audioUrl) return null;
   const lower = audioUrl.toLowerCase();
-  // Match patterns like: -uk., _uk., /uk-, -uk_, -uk.
-  if (/-uk[._/]|[/_]uk[-._]|[.-]uk\./.test(lower) || lower.includes('-uk.')) return 'UK';
-  if (/-us[._/]|[/_]us[-._]|[.-]us\./.test(lower) || lower.includes('-us.')) return 'US';
+  
+  // Match patterns like: -uk.mp3, _us.mp3, -au.mp3
+  const match = lower.match(/[-_]([a-z]{2})\.(?:mp3|wav|ogg|m4a)/i);
+  if (match && match[1]) {
+    return match[1].toUpperCase(); // Returns 'UK', 'US', 'AU', etc.
+  }
+  
   return null;
 }
 

@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import DrawerNavigator from './src/navigation/DrawerNavigator';
+import { ThemeProvider } from './src/theme/ThemeContext';
 
 const HISTORY_STORAGE_KEY = '@dictionary_history';
 
@@ -60,15 +61,17 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <StatusBar style="dark" />
-        <DrawerNavigator
-          addToHistory={addToHistory}
-          history={history}
-          onSelectWord={handleHistorySelect}
-          selectedHistoryWord={selectedHistoryWord}
-        />
-      </NavigationContainer>
+      <ThemeProvider>
+        <NavigationContainer>
+          <StatusBar style="auto" />
+          <DrawerNavigator
+            addToHistory={addToHistory}
+            history={history}
+            onSelectWord={handleHistorySelect}
+            selectedHistoryWord={selectedHistoryWord}
+          />
+        </NavigationContainer>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

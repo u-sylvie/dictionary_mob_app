@@ -1,20 +1,26 @@
 import React from 'react';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 
-import DictionaryScreen from '../screens/DictionaryScreen';
+import MainContainer from './MainContainer';
 import HistoryDrawer from '../components/HistoryDrawer';
+import { useTheme } from '../theme/ThemeContext';
 
 const Drawer = createDrawerNavigator();
 
 /**
  * DrawerNavigator
  *
- * Encapsulates the app's drawer-based navigation structure.
+ * The drawer is used exclusively for the search History panel (swipe from left
+ * or tap the hamburger in the DictionaryScreen header).
+ *
+ * Navigation between Home and Settings is handled by the bottom tab bar
+ * inside MainContainer — no separate Settings drawer screen needed.
+ *
  * Props:
- *   - history          : string[]  — list of previously searched words
- *   - addToHistory     : function  — called with a word string when a search succeeds
- *   - selectedHistoryWord : string — word chosen from history drawer (triggers re-search)
- *   - onSelectWord     : function  — called when user taps a history word in the drawer
+ *   - history              : string[]  — previously searched words
+ *   - addToHistory         : function  — called on successful search
+ *   - selectedHistoryWord  : object    — { word, timestamp } set when user taps history item
+ *   - onSelectWord         : function  — called when user taps a history word
  */
 export default function DrawerNavigator({
   addToHistory,
@@ -22,6 +28,8 @@ export default function DrawerNavigator({
   onSelectWord,
   selectedHistoryWord,
 }) {
+  const { theme } = useTheme();
+
   return (
     <Drawer.Navigator
       drawerContent={(props) => (
@@ -32,18 +40,21 @@ export default function DrawerNavigator({
         />
       )}
       screenOptions={{
-        headerTitle: 'LexiTech Dictionary',
-        headerTintColor: '#102A43',
-        headerStyle: { backgroundColor: '#FFFFFF' },
+        // The DictionaryScreen renders its own custom header (with hamburger +
+        // app title), so we hide the default navigation header.
+        headerShown: false,
         drawerType: 'front',
+        // Minimal drawer style tokens — the actual styling lives in HistoryDrawer.
+        drawerStyle: { backgroundColor: theme.drawerBg },
       }}
     >
-      <Drawer.Screen name="Dictionary">
+      <Drawer.Screen name="Main">
         {(props) => (
-          <DictionaryScreen
+          <MainContainer
             {...props}
             addToHistory={addToHistory}
             selectedHistoryWord={selectedHistoryWord}
+            history={history}
           />
         )}
       </Drawer.Screen>
